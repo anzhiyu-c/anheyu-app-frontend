@@ -13,7 +13,6 @@ import styles from "./CardClock.module.css";
 interface WeatherConfig {
   qweatherKey: string;
   qweatherAPIHost: string;
-  ipAPIKey: string;
   loading: string;
   defaultRectangle: boolean;
   rectangle: string;

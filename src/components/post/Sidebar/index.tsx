@@ -86,7 +86,6 @@ export function PostSidebar({ article, recentArticles = [] }: PostSidebarProps) 
     return {
       qweatherKey: w.qweather_key,
       qweatherAPIHost: w.qweather_api_host || "devapi.qweather.com",
-      ipAPIKey: w.ip_api_key || "",
       loading: w.loading || "",
       defaultRectangle: w.default_rectangle === true || (w.default_rectangle as unknown) === "true",
       rectangle: w.rectangle || "112.6534116,27.96920845",

@@ -40,7 +40,6 @@ import {
   KEY_WEATHER_ENABLE_PAGE,
   KEY_WEATHER_QWEATHER_KEY,
   KEY_WEATHER_QWEATHER_API_HOST,
-  KEY_WEATHER_IP_API_KEY,
   KEY_WEATHER_LOADING,
   KEY_WEATHER_DEFAULT_RECT,
   KEY_WEATHER_RECTANGLE,
@@ -325,29 +324,6 @@ export function SidebarForm({ values, onChange, loading }: SidebarFormProps) {
               value={values[KEY_WEATHER_QWEATHER_API_HOST]}
               onValueChange={v => onChange(KEY_WEATHER_QWEATHER_API_HOST, v)}
               description="和风天气API域名或自定义域名"
-            />
-
-            <FormInput
-              label="IP 定位 API Key"
-              placeholder="请输入 IP 定位服务的 API Key"
-              type="password"
-              value={values[KEY_WEATHER_IP_API_KEY]}
-              onValueChange={v => onChange(KEY_WEATHER_IP_API_KEY, v)}
-              description={
-                <>
-                  用于获取访问者地理位置，从{""}
-                  <a
-                    href="https://api.nsuuu.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    NSUUU API
-                  </a>
-                  {""}
-                  获取
-                </>
-              }
             />
 
             <FormInput

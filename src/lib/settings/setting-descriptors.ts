@@ -549,7 +549,6 @@ const categoryDescriptors: Record<SettingCategoryId, SettingDescriptor[]> = {
     { backendKey: K.KEY_WEATHER_ENABLE_PAGE, type: "string", defaultValue: "all" },
     { backendKey: K.KEY_WEATHER_QWEATHER_KEY, type: "password" },
     { backendKey: K.KEY_WEATHER_QWEATHER_API_HOST, type: "string" },
-    { backendKey: K.KEY_WEATHER_IP_API_KEY, type: "password" },
     { backendKey: K.KEY_WEATHER_LOADING, type: "string" },
     { backendKey: K.KEY_WEATHER_DEFAULT_RECT, type: "boolean" },
     { backendKey: K.KEY_WEATHER_RECTANGLE, type: "string" },
@@ -569,8 +568,6 @@ const categoryDescriptors: Record<SettingCategoryId, SettingDescriptor[]> = {
     { backendKey: K.KEY_TYPING_SPEED, type: "number", defaultValue: "100" },
   ],
   "content-post": [
-    { backendKey: K.KEY_IP_API, type: "string" },
-    { backendKey: K.KEY_IP_API_TOKEN, type: "password" },
     { backendKey: K.KEY_POST_EXPIRATION_TIME, type: "number" },
     { backendKey: K.KEY_POST_DEFAULT_COVER, type: "string" },
     { backendKey: K.KEY_POST_DOUBLE_COLUMN, type: "boolean" },

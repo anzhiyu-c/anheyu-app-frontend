@@ -106,7 +106,6 @@ export const KEY_WEATHER_ENABLE = "sidebar.weather.enable";
 export const KEY_WEATHER_ENABLE_PAGE = "sidebar.weather.enable_page";
 export const KEY_WEATHER_QWEATHER_KEY = "sidebar.weather.qweather_key";
 export const KEY_WEATHER_QWEATHER_API_HOST = "sidebar.weather.qweather_api_host";
-export const KEY_WEATHER_IP_API_KEY = "sidebar.weather.ip_api_key";
 export const KEY_WEATHER_LOADING = "sidebar.weather.loading";
 export const KEY_WEATHER_DEFAULT_RECT = "sidebar.weather.default_rectangle";
 export const KEY_WEATHER_RECTANGLE = "sidebar.weather.rectangle";
@@ -281,8 +280,6 @@ export const KEY_RESET_PASSWORD_TEMPLATE = "DEFAULT_RESET_PASSWORD_TEMPLATE";
 export const KEY_ACTIVATE_ACCOUNT_SUBJECT = "DEFAULT_ACTIVATE_ACCOUNT_SUBJECT";
 export const KEY_ACTIVATE_ACCOUNT_TEMPLATE = "DEFAULT_ACTIVATE_ACCOUNT_TEMPLATE";
 export const KEY_ENABLE_USER_ACTIVATION = "ENABLE_USER_ACTIVATION";
-export const KEY_IP_API = "IP_API";
-export const KEY_IP_API_TOKEN = "IP_API_TOKEN";
 
 // ==================== 第三方登录 (PRO) ====================
 export const KEY_QQ_ENABLE = "oauth.qq.enable";

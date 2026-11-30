@@ -305,7 +305,6 @@ export interface SiteConfigData {
       enable_page?: string;
       qweather_key?: string;
       qweather_api_host?: string;
-      ip_api_key?: string;
       loading?: string;
       default_rectangle?: boolean;
       rectangle?: string;

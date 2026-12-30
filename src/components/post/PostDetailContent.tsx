@@ -25,7 +25,7 @@ import { CommentSection } from "./Comment";
 import { CommentBarrage } from "./CommentBarrage";
 import { PostSidebar } from "./Sidebar";
 import { useShallow } from "zustand/shallow";
-import { useSiteConfigStore } from "@/store/site-config-store";
+import { useSiteConfigStore, useSiteConfigStoreApi } from "@/store/site-config-store";
 import { useUiStore } from "@/store/ui-store";
 import { usePageStore } from "@/store/page-store";
 import { setArticleMetaThemeColor, restoreMetaThemeColor } from "@/utils/theme-manager";
@@ -54,6 +54,7 @@ function hasCustomPostHTML(value: unknown): value is string {
 
 export function PostDetailContent({ article, recentArticles = [], previewNotice }: PostDetailContentProps) {
   const isPreview = article.is_preview === true;
+  const siteConfigStore = useSiteConfigStoreApi();
   const commentConfig = useSiteConfigStore(useShallow(state => state.siteConfig?.comment));
   const appName = useSiteConfigStore(state => state.siteConfig?.APP_NAME);
   const siteOwnerName = useSiteConfigStore(state => state.siteConfig?.frontDesk?.siteOwner?.name);
@@ -113,7 +114,7 @@ export function PostDetailContent({ article, recentArticles = [], previewNotice 
       document.documentElement.style.removeProperty("--primary-op-deep");
       document.documentElement.style.removeProperty("--primary-op-light");
 
-      const { isLoaded, siteConfig } = useSiteConfigStore.getState();
+      const { isLoaded, siteConfig } = siteConfigStore.getState();
       if (isLoaded && siteConfig) {
         applySiteAppearanceFromConfig(siteConfig, document.documentElement.classList.contains("dark"));
       } else {
@@ -123,7 +124,7 @@ export function PostDetailContent({ article, recentArticles = [], previewNotice 
       // 恢复默认 meta theme-color
       restoreMetaThemeColor();
     };
-  }, [article.primary_color]);
+  }, [article.primary_color, siteConfigStore]);
 
   const siteName = appName || "安知鱼";
   const ownerName = siteOwnerName || "安知鱼";

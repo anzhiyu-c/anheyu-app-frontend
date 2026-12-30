@@ -9,13 +9,14 @@
 
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import type { ReactNode } from "react";
-import { useEffect, useRef } from "react";
-import { useSiteConfigStore } from "@/store/site-config-store";
+import { useEffect } from "react";
+import { useSiteConfigStore, useSiteConfigStoreApi } from "@/store/site-config-store";
 import { subscribeSiteConfigUpdates } from "@/store/site-config-store";
 import { useAuthStore } from "@/store/auth-store";
 import { tokenManager } from "@/lib/api/client";
 import { HeroUIProviderWrapper } from "./heroui-provider";
 import { QueryProvider } from "./query-provider";
+import { SiteConfigProvider } from "./site-config-provider";
 import { GlobalLoading } from "@/components/common/GlobalLoading";
 import { DefaultThemeSync } from "./DefaultThemeSync";
 import { SiteThemeColorsSync } from "./SiteThemeColorsSync";
@@ -27,18 +28,6 @@ interface ProvidersProps {
   children: ReactNode;
   /** 服务端已读取的站点配置，用于首屏直接渲染并避免水合后二次拉取造成布局抖动 */
   initialSiteConfig?: SiteConfigData | null;
-}
-
-function normalizeInitialSiteConfig(config: SiteConfigData | null | undefined): SiteConfigData | null {
-  if (!config || typeof config !== "object") {
-    return null;
-  }
-  const normalized = { ...(config as Record<string, unknown>) };
-  delete normalized._config_version;
-  if (typeof normalized.API_URL === "string" && normalized.API_URL && !normalized.API_URL.endsWith("/")) {
-    normalized.API_URL = `${normalized.API_URL}/`;
-  }
-  return normalized as SiteConfigData;
 }
 
 const SSR_CRITICAL_SETTING_KEYS = new Set([
@@ -114,6 +103,8 @@ function SiteConfigLoader({ children }: { children: ReactNode }) {
 }
 
 function SiteConfigSyncListener() {
+  const siteConfigStore = useSiteConfigStoreApi();
+
   useEffect(() => {
     return subscribeSiteConfigUpdates(async ({ updatedKeys }) => {
       const shouldReload =
@@ -124,45 +115,33 @@ function SiteConfigSyncListener() {
         return;
       }
 
-      await useSiteConfigStore.getState().forceRefreshFromServer();
+      await siteConfigStore.getState().forceRefreshFromServer();
     });
-  }, []);
+  }, [siteConfigStore]);
 
   return null;
 }
 
 export function Providers({ children, initialSiteConfig }: ProvidersProps) {
-  const initialConfig = normalizeInitialSiteConfig(initialSiteConfig);
-  const hasAppliedInitialConfig = useRef(false);
-
-  // 首屏（SSR 与水合首次渲染）直接写入服务端配置，保证两端渲染一致
-  if (!hasAppliedInitialConfig.current && initialConfig) {
-    hasAppliedInitialConfig.current = true;
-    useSiteConfigStore.setState({
-      siteConfig: initialConfig,
-      isLoaded: true,
-      loading: false,
-      error: null,
-    });
-  }
-
   return (
-    <QueryProvider>
-      <NextThemesProvider attribute="class" defaultTheme="system" enableSystem={true} disableTransitionOnChange={false}>
-        <HeroUIProviderWrapper>
-          <AuthTokenInitializer>
-            <SiteConfigLoader>
-              <SiteConfigSyncListener />
-              <DefaultThemeSync />
-              <SiteThemeColorsSync />
-              <ReducedMotionSync />
-              <GlobalLoading />
-              <VisitStatisticsTracker />
-              {children}
-            </SiteConfigLoader>
-          </AuthTokenInitializer>
-        </HeroUIProviderWrapper>
-      </NextThemesProvider>
-    </QueryProvider>
+    <SiteConfigProvider initialSiteConfig={initialSiteConfig}>
+      <QueryProvider>
+        <NextThemesProvider attribute="class" defaultTheme="system" enableSystem={true} disableTransitionOnChange={false}>
+          <HeroUIProviderWrapper>
+            <AuthTokenInitializer>
+              <SiteConfigLoader>
+                <SiteConfigSyncListener />
+                <DefaultThemeSync />
+                <SiteThemeColorsSync />
+                <ReducedMotionSync />
+                <GlobalLoading />
+                <VisitStatisticsTracker />
+                {children}
+              </SiteConfigLoader>
+            </AuthTokenInitializer>
+          </HeroUIProviderWrapper>
+        </NextThemesProvider>
+      </QueryProvider>
+    </SiteConfigProvider>
   );
 }

@@ -3,7 +3,9 @@
  * 参考 anheyu-app 实现，使用 localStorage 缓存配置
  */
 
-import { create } from "zustand";
+import { createContext, useContext } from "react";
+import { useStore } from "zustand";
+import { createStore, type StoreApi } from "zustand/vanilla";
 import { siteConfigApi as siteConfigService } from "@/lib/api/site-config";
 import type { SiteConfigData } from "@/types/site-config";
 
@@ -62,6 +64,20 @@ interface SiteConfigState {
   fetchSiteConfig: () => Promise<void>;
   clearCache: () => void;
   forceRefreshFromServer: () => Promise<void>;
+}
+
+export type SiteConfigStoreApi = StoreApi<SiteConfigState>;
+
+export function normalizeSiteConfig(config: SiteConfigData | null | undefined): SiteConfigData | null {
+  if (!config || typeof config !== "object") {
+    return null;
+  }
+  const normalized = { ...(config as Record<string, unknown>) };
+  delete normalized._config_version;
+  if (typeof normalized.API_URL === "string" && normalized.API_URL && !normalized.API_URL.endsWith("/")) {
+    normalized.API_URL = `${normalized.API_URL}/`;
+  }
+  return normalized as SiteConfigData;
 }
 
 function readCachedSiteConfig(): CachedData | null {
@@ -167,12 +183,15 @@ function isSettingEnabled(value: unknown, defaultValue = true): boolean {
   return String(value).toLowerCase() === "true";
 }
 
-export const useSiteConfigStore = create<SiteConfigState>((set, get) => ({
-  // 初始状态
-  siteConfig: {},
-  isLoaded: false,
-  loading: false,
-  error: null,
+export function createSiteConfigStore(initialConfig?: SiteConfigData | null): SiteConfigStoreApi {
+  const initialSiteConfig = normalizeSiteConfig(initialConfig);
+
+  return createStore<SiteConfigState>((set, get) => ({
+    // 初始状态：服务端传入的配置直接作为首屏快照，避免渲染阶段跨请求写全局状态
+    siteConfig: initialSiteConfig ?? {},
+    isLoaded: initialSiteConfig !== null,
+    loading: false,
+    error: null,
 
   // Getters
   getSiteConfig: () => get().siteConfig,
@@ -299,12 +318,51 @@ export const useSiteConfigStore = create<SiteConfigState>((set, get) => ({
     console.log("%c[SiteConfig] 配置缓存已清除", "color: #f59e0b; font-weight: bold;");
   },
 
-  // 强制从服务器刷新
-  forceRefreshFromServer: async () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(CACHE_KEY);
-    }
-    set({ isLoaded: false });
-    await get().fetchSiteConfig();
-  },
-}));
+    // 强制从服务器刷新
+    forceRefreshFromServer: async () => {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(CACHE_KEY);
+      }
+      set({ isLoaded: false });
+      await get().fetchSiteConfig();
+    },
+  }));
+}
+
+const defaultSiteConfigStore = createSiteConfigStore();
+
+export const SiteConfigStoreContext = createContext<SiteConfigStoreApi | null>(null);
+
+/**
+ * 获取当前请求/页面树对应的站点配置 store。
+ * 不在 SiteConfigProvider 内时回退到默认 store，兼容现有测试与独立渲染场景。
+ */
+export function useSiteConfigStoreApi(): SiteConfigStoreApi {
+  return useContext(SiteConfigStoreContext) ?? defaultSiteConfigStore;
+}
+
+const selectWholeState = (state: SiteConfigState): SiteConfigState => state;
+
+function useSiteConfigStoreImpl(): SiteConfigState;
+function useSiteConfigStoreImpl<T>(selector: (state: SiteConfigState) => T): T;
+function useSiteConfigStoreImpl<T>(selector?: (state: SiteConfigState) => T): SiteConfigState | T {
+  const store = useSiteConfigStoreApi();
+  const combinedSelector: (state: SiteConfigState) => SiteConfigState | T = selector ?? selectWholeState;
+  return useStore(store, combinedSelector);
+}
+
+interface UseSiteConfigStore {
+  (): SiteConfigState;
+  <T>(selector: (state: SiteConfigState) => T): T;
+  getState: SiteConfigStoreApi["getState"];
+  setState: SiteConfigStoreApi["setState"];
+  subscribe: SiteConfigStoreApi["subscribe"];
+  getInitialState: SiteConfigStoreApi["getInitialState"];
+}
+
+export const useSiteConfigStore = Object.assign(useSiteConfigStoreImpl, {
+  getState: defaultSiteConfigStore.getState,
+  setState: defaultSiteConfigStore.setState,
+  subscribe: defaultSiteConfigStore.subscribe,
+  getInitialState: defaultSiteConfigStore.getInitialState,
+}) as UseSiteConfigStore;

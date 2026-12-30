@@ -7,7 +7,7 @@ import { setArticleMetaThemeColor, restoreMetaThemeColor } from "@/utils/theme-m
 import { applySiteAppearanceFromConfig } from "@/utils/site-theme-colors";
 import { docSeriesApi } from "@/lib/api/doc-series";
 import { usePageStore } from "@/store/page-store";
-import { useSiteConfigStore } from "@/store/site-config-store";
+import { useSiteConfigStoreApi } from "@/store/site-config-store";
 import { cn } from "@/lib/utils";
 import type { Article } from "@/types/article";
 import type { DocSeriesWithArticles, DocArticleItem } from "@/types/doc-series";
@@ -22,6 +22,7 @@ interface DocDetailContentProps {
 
 export function DocDetailContent({ article }: DocDetailContentProps) {
   const router = useRouter();
+  const siteConfigStore = useSiteConfigStoreApi();
   const setPageTitle = usePageStore(state => state.setPageTitle);
   const clearPageTitle = usePageStore(state => state.clearPageTitle);
 
@@ -64,7 +65,7 @@ export function DocDetailContent({ article }: DocDetailContentProps) {
       document.documentElement.style.removeProperty("--primary-op-deep");
       document.documentElement.style.removeProperty("--primary-op-light");
 
-      const { isLoaded, siteConfig } = useSiteConfigStore.getState();
+      const { isLoaded, siteConfig } = siteConfigStore.getState();
       if (isLoaded && siteConfig) {
         applySiteAppearanceFromConfig(siteConfig, document.documentElement.classList.contains("dark"));
       } else {
@@ -73,7 +74,7 @@ export function DocDetailContent({ article }: DocDetailContentProps) {
 
       restoreMetaThemeColor();
     };
-  }, [article.primary_color]);
+  }, [article.primary_color, siteConfigStore]);
 
   // 加载文档系列
   useEffect(() => {

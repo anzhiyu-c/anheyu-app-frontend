@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { buildArticleSeoKeywords } from "@/lib/article-seo-keywords";
 import type { SiteConfigData } from "@/types/site-config";
@@ -124,7 +125,14 @@ export function getSeoBackendUrl(): string {
   return process.env.API_URL || process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8091";
 }
 
-export async function fetchSiteConfigForSeo(): Promise<SiteConfigData | null> {
+/**
+ * 获取站点配置（SEO / 根布局使用）。
+ *
+ * 使用 React cache 做单次请求级去重：同一 SSR 请求内 generateMetadata、
+ * RootLayout、页面组件等多处调用会共享同一次后端请求，但不会跨请求缓存，
+ * 保证后台修改配置后下一次请求立即生效。
+ */
+export const fetchSiteConfigForSeo = cache(async (): Promise<SiteConfigData | null> => {
   try {
     const response = await fetch(`${getSeoBackendUrl()}/api/public/site-config`, {
       cache: "no-store",
@@ -139,7 +147,7 @@ export async function fetchSiteConfigForSeo(): Promise<SiteConfigData | null> {
   } catch {
     return null;
   }
-}
+});
 
 export function resolveSeoSiteInfo(siteConfig?: SiteConfigData | null): SeoSiteInfo {
   const siteName = siteConfig?.APP_NAME || DEFAULT_SITE_NAME;

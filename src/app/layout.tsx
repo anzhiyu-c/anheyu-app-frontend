@@ -143,7 +143,7 @@ export default async function RootLayout({
           </svg>
           <span className="sr-only">页面加载中</span>
         </div>
-        <Providers>{children}</Providers>
+        <Providers initialSiteConfig={siteConfig}>{children}</Providers>
         {renderCustomBodyHtml(customFooterHtml)}
       </body>
     </html>

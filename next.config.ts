@@ -37,6 +37,18 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // 静态 favicon 使用长缓存（带 revalidate，仍可兜底过期更新）
+  async headers() {
+    return [
+      {
+        source: "/favicon.ico",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+    ];
+  },
+
   // 代理配置 - 客户端请求代理到 Go 后端
   async rewrites() {
     // 开发环境使用 BACKEND_URL，生产环境使用 API_URL（Docker 内部网络）

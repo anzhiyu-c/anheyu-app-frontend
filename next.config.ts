@@ -37,13 +37,25 @@ const nextConfig: NextConfig = {
     ],
   },
 
-  // 静态 favicon 使用长缓存（带 revalidate，仍可兜底过期更新）
+  // 静态资源使用长缓存（带 stale-while-revalidate，仍可兜底过期更新）
   async headers() {
     return [
       {
         source: "/favicon.ico",
         headers: [
           { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+      {
+        source: "/static/img/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/images/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
         ],
       },
     ];

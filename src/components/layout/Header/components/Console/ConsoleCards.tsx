@@ -13,6 +13,7 @@ import type { Comment } from "@/lib/api/comment";
 import styles from "./styles.module.css";
 
 interface ConsoleCardsProps {
+  isOpen: boolean;
   onClose: () => void;
 }
 
@@ -20,13 +21,13 @@ interface ConsoleCardsProps {
  * 控制台内的评论 / 标签 / 归档卡片。
  * 仅在控制台首次打开后挂载，避免首屏为隐藏面板提前请求标签与归档接口。
  */
-export function ConsoleCards({ onClose }: ConsoleCardsProps) {
+export function ConsoleCards({ isOpen, onClose }: ConsoleCardsProps) {
   const router = useRouter();
   const siteConfig = useSiteConfigStore(state => state.siteConfig);
 
   const { data: tags = [] } = useTags("count");
   const { data: archives = [] } = useArchives();
-  const { data: commentsData } = useLatestComments({ page: 1, pageSize: 6 });
+  const { data: commentsData } = useLatestComments({ page: 1, pageSize: 6 }, { enabled: isOpen });
   const latestComments = commentsData?.list || [];
 
   const commentInfoConfig = useMemo(() => {

@@ -31,10 +31,10 @@ export function Console({ isOpen, onClose }: ConsoleProps) {
     toggleTheme();
   }, [mounted, toggleTheme]);
 
-  const [hasOpened, setHasOpened] = useState(false);
-  useEffect(() => {
-    if (isOpen) setHasOpened(true);
-  }, [isOpen]);
+  const [hasOpened, setHasOpened] = useState(isOpen);
+  if (isOpen && !hasOpened) {
+    setHasOpened(true);
+  }
 
   // ESC 关闭
   useEffect(() => {
@@ -64,7 +64,7 @@ export function Console({ isOpen, onClose }: ConsoleProps) {
       {/* 背景遮罩 - 点击关闭控制台 */}
       <div className={styles.consoleMask} onClick={handleBlankClick} />
       <div className={styles.consoleContent} onClick={handleBlankClick}>
-        {hasOpened && <ConsoleCards onClose={onClose} />}
+        {hasOpened && <ConsoleCards isOpen={isOpen} onClose={onClose} />}
 
         {/* 按钮组 */}
         <div className={styles.buttonGroup}>

@@ -12,7 +12,7 @@
  * 参考 anheyu-app 的 AnBannerCard，用于子页面顶部横幅展示
  */
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import styles from "./BannerCard.module.css";
 
 interface BannerCardProps {

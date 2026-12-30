@@ -4,7 +4,7 @@ import { useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { Tooltip } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { addToast } from "@heroui/react";

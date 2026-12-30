@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 import { PieChart } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import Link from "next/link";
 import { statisticsApi } from "@/lib/api/admin";
 import styles from "../about.module.css";

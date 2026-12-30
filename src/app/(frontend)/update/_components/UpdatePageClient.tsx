@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { BannerCard } from "@/components/common/BannerCard";
 import { Spinner } from "@/components/ui";
 import { sanitizeCommentHtml } from "@/components/post/Comment/comment-utils";

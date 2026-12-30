@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, PanelLeftClose, Sun, Moon, ExternalLink } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { useSiteConfigStore } from "@/store/site-config-store";
 import { useShallow } from "zustand/shallow";
 import { useTheme } from "@/hooks/use-theme";

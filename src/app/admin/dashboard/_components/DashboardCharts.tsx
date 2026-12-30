@@ -2,7 +2,7 @@
 
 import { motion, type Variants } from "framer-motion";
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { VisitTrendChart, SourceChart, DeviceChart } from "@/components/admin/dashboard";
 
 interface DashboardChartsProps {

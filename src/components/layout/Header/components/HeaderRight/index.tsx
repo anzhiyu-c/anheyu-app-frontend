@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { Tooltip, Popover, PopoverTrigger, PopoverContent } from "@heroui/react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { cn } from "@/lib/utils";
 import { useShallow } from "zustand/shallow";
 import { useAuthStore } from "@/store/auth-store";

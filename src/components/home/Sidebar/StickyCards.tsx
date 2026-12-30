@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useEffect, useCallback, memo, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { useSiteConfigStore } from "@/store/site-config-store";
 import { useTags, useArchives } from "@/hooks/queries";
 import { useTagFilter } from "@/hooks/use-tag-filter";

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { cn } from "@/lib/utils";
 import styles from "./styles.module.css";
 import type { NavConfig } from "../../types";

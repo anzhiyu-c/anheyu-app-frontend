@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { useIsMobile } from "@/hooks/use-media-query";
 import styles from "./styles.module.css";
 import { cn } from "@/lib/utils";

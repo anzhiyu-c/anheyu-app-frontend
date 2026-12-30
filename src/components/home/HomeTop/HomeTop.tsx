@@ -4,7 +4,7 @@ import { useState, useMemo, useCallback, Suspense, lazy } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { addToast } from "@heroui/react";
 import { cn } from "@/lib/utils";
 import { CreativityIcon } from "@/components/ui/creativity-icon";

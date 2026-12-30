@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "icons:offline": "node scripts/generate-offline-icons.mjs"
   },
   "dependencies": {
     "@fancyapps/ui": "^6.1.10",

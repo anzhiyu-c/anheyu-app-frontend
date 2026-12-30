@@ -9,7 +9,7 @@
 
 import { useRef, useMemo } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import Link from "next/link";
 import { Button } from "@/components/ui";
 import { GlowingOrb, ParticleField } from "@/components/effects";

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pagination } from "@heroui/react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import type { AlbumLayoutMode, AlbumStatType, PublicAlbumItem } from "@/types/album";
 import { AlbumGridItem } from "./AlbumGridItem";
 import { AlbumWaterfallItem } from "./AlbumWaterfallItem";

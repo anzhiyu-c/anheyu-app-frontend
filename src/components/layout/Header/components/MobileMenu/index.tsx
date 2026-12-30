@@ -3,7 +3,7 @@
 import { useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { Moon, Sun, FileText, Clock, Type } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/use-theme";
 import { useSiteConfigStore } from "@/store/site-config-store";

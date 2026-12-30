@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { Fancybox } from "@fancyapps/ui";
 import { addToast } from "@heroui/react";
 import { cn } from "@/lib/utils";

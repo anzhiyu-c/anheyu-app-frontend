@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 
 // 访问来源数据
 interface SourceData {

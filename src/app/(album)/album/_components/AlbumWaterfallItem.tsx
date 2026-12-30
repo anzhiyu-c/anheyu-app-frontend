@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import type { PublicAlbumItem } from "@/types/album";
 import { buildAlbumImageWithParam } from "../_utils/album-image-src";
 

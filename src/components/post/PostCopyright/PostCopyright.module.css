@@ -562,6 +562,10 @@
 }
 
 /* 订阅弹窗内容 */
+.subscribeDialog {
+  overflow: auto;
+}
+
 .subscribeDialogContent {
   display: flex;
   flex-direction: column;
@@ -610,6 +614,7 @@
 
 .codeInputWrapper .subscribeInput {
   flex: 1;
+  min-width: 0;
   width: auto;
   max-width: none;
 }

@@ -4,13 +4,14 @@
  */
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 import type { Article } from "@/types/article";
 import { useSiteConfigStore } from "@/store/site-config-store";
 import { apiClient } from "@/lib/api/client";
+import { CaptchaWidget, type CaptchaWidgetRef } from "@/components/auth/CaptchaWidget";
 import { generatePoster, downloadPoster, getPosterCoverImageUrl } from "@/utils/poster-generator";
 import { getUserAvatarUrl } from "@/utils/avatar";
 import { resolvePostDefaultCoverUrl } from "@/utils/same-origin-media-url";
@@ -35,6 +36,9 @@ export function PostCopyright({ article }: PostCopyrightProps) {
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [codeCountdown, setCodeCountdown] = useState(0);
+
+  // 人机验证（未开启验证码时组件返回 null）
+  const captchaRef = useRef<CaptchaWidgetRef>(null);
 
   // 倒计时效果
   useEffect(() => {
@@ -288,10 +292,18 @@ export function PostCopyright({ article }: PostCopyrightProps) {
 
     if (isSendingCode || codeCountdown > 0) return;
 
+    setIsSendingCode(true);
     try {
-      setIsSendingCode(true);
-      const result = await apiClient.post<null>("/api/public/subscribe/code", { email: subscribeEmail });
+      const captchaParams = await captchaRef.current?.verify();
+      if (!captchaParams) return;
 
+      const result = await apiClient.post<null>("/api/public/subscribe/code", {
+        email: subscribeEmail,
+        ...captchaParams,
+      });
+
+      // 图形码只能使用一次，成功发送后重发也需要新的验证结果。
+      captchaRef.current?.refresh();
       if (result.code === 200) {
         alert("验证码已发送，请查收邮件");
         setCodeCountdown(60);
@@ -300,6 +312,7 @@ export function PostCopyright({ article }: PostCopyrightProps) {
       }
     } catch {
       alert("发送验证码失败，请稍后重试");
+      captchaRef.current?.refresh();
     } finally {
       setIsSendingCode(false);
     }
@@ -574,7 +587,7 @@ export function PostCopyright({ article }: PostCopyrightProps) {
       {/* 订阅弹窗 */}
       {showSubscribeDialog && (
         <div className={styles.dialogOverlay} onClick={() => setShowSubscribeDialog(false)}>
-          <div className={styles.dialog} onClick={e => e.stopPropagation()}>
+          <div className={`${styles.dialog} ${styles.subscribeDialog}`} onClick={e => e.stopPropagation()}>
             <div className={styles.dialogHeader}>
               <h3>{subscribeConfig.dialogTitle}</h3>
               <button className={styles.dialogClose} onClick={() => setShowSubscribeDialog(false)}>
@@ -594,7 +607,7 @@ export function PostCopyright({ article }: PostCopyrightProps) {
               <div className={styles.codeInputWrapper}>
                 <input
                   type="text"
-                  placeholder="请输入验证码"
+                  placeholder="邮箱验证码"
                   value={subscribeCode}
                   onChange={e => setSubscribeCode(e.target.value)}
                   disabled={isSubscribing}
@@ -608,6 +621,7 @@ export function PostCopyright({ article }: PostCopyrightProps) {
                   {codeCountdown > 0 ? `${codeCountdown}s` : "发送验证码"}
                 </button>
               </div>
+              <CaptchaWidget ref={captchaRef} className="mt-3 max-w-[300px] flex-wrap [&_input]:min-w-[120px]" />
               <div className={styles.subscribeActions}>
                 <button className={styles.subscribeSubmitBtn} disabled={isSubscribing} onClick={handleSubscribe}>
                   {isSubscribing ? "订阅中..." : "订阅"}

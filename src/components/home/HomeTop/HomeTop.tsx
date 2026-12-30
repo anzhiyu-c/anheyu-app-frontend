@@ -44,6 +44,17 @@ function getCategoryBackground(background: string | undefined, index: number) {
   return value;
 }
 
+function renderCategoryIcon(icon: string, className: string) {
+  if (icon.startsWith("http")) {
+    return <Image src={icon} alt="" width={80} height={80} className={cn(className, styles.categoryIconImg)} unoptimized />;
+  }
+  if (icon.includes(":")) {
+    return <Icon icon={icon} className={className} />;
+  }
+  // 兼容安和鱼主题图标字体类（如 anzhiyu-icon-book），避免被当作 Iconify 图标发起无效请求
+  return <i className={cn(className, icon)} aria-hidden="true" />;
+}
+
 export function HomeTop() {
   const router = useRouter();
   const siteConfig = useSiteConfigStore(state => state.siteConfig);
@@ -194,19 +205,7 @@ export function HomeTop() {
                     style={{ background: getCategoryBackground(item.background, index) }}
                   >
                     <span className={styles.categoryButtonText}>{item.name}</span>
-                    {item.icon &&
-                      (item.icon.startsWith("http") ? (
-                        <Image
-                          src={item.icon}
-                          alt={item.name}
-                          width={80}
-                          height={80}
-                          className={cn(styles.categoryIcon, styles.categoryIconImg)}
-                          unoptimized
-                        />
-                      ) : (
-                        <Icon icon={item.icon} className={styles.categoryIcon} />
-                      ))}
+                    {item.icon && renderCategoryIcon(item.icon, styles.categoryIcon)}
                   </a>
                 ) : (
                   <Link
@@ -216,19 +215,7 @@ export function HomeTop() {
                     style={{ background: getCategoryBackground(item.background, index) }}
                   >
                     <span className={styles.categoryButtonText}>{item.name}</span>
-                    {item.icon &&
-                      (item.icon.startsWith("http") ? (
-                        <Image
-                          src={item.icon}
-                          alt={item.name}
-                          width={80}
-                          height={80}
-                          className={cn(styles.categoryIcon, styles.categoryIconImg)}
-                          unoptimized
-                        />
-                      ) : (
-                        <Icon icon={item.icon} className={styles.categoryIcon} />
-                      ))}
+                    {item.icon && renderCategoryIcon(item.icon, styles.categoryIcon)}
                   </Link>
                 )}
               </div>

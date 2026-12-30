@@ -495,7 +495,7 @@ export function LoginForm({ redirectUrl = "/admin", initialStep }: LoginFormProp
                           onClick={() => handleOAuthLogin("oidc")}
                           className="w-full h-10 rounded-lg text-sm font-medium border border-border text-foreground bg-card flex items-center justify-center gap-2 transition-all cursor-pointer hover:bg-muted disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                          <Icon icon="ri:openid-fill" width={18} />
+                          <Icon icon="ri:id-card-line" width={18} />
                           {oauthConfig.oidc.display_name || "企业登录"}
                         </button>
                       )}

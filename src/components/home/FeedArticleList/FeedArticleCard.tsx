@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useState, useMemo, useCallback, useRef, memo } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef, memo } from "react";
 import { useRouter } from "next/navigation";
 import { FaBagShopping, FaBook, FaFire, FaHashtag, FaThumbtack } from "react-icons/fa6";
 import { useSiteConfigStore } from "@/store/site-config-store";
@@ -70,11 +70,23 @@ export const FeedArticleCard = memo(function FeedArticleCard({
 }: FeedArticleCardProps) {
   const router = useRouter();
   const siteConfig = useSiteConfigStore(state => state.siteConfig);
-  // 初始化时检查已读状态
-  const [isRead, setIsRead] = useState(() => checkIsRead(article.id));
+  // 首帧固定按“未读”渲染，保证服务端 HTML 与客户端水合首次渲染一致；
+  // 水合完成后再从 localStorage 同步已读记录，避免读取本地存储导致水合不匹配。
+  const [isRead, setIsRead] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [useDefaultCover, setUseDefaultCover] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const read = checkIsRead(article.id);
+    queueMicrotask(() => {
+      if (!cancelled) setIsRead(read);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [article.id]);
 
   // 图片 ref 回调：检测浏览器缓存命中时直接跳过淡入动画
   const imgRefCallback = useCallback(

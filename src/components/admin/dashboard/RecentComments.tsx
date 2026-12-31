@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/utils/date";
 

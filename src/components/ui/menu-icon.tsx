@@ -4,7 +4,7 @@
  */
 
 import Image from "next/image";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { cn } from "@/lib/utils";
 
 interface MenuIconProps {

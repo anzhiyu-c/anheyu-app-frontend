@@ -1,8 +1,12 @@
 "use client";
 
-import { memo, useEffect, useRef, useMemo } from "react";
+import { memo, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
 import { useSiteConfigStore } from "@/store/site-config-store";
 import styles from "./CustomSidebarBlocks.module.css";
+
+const subscribeNoop = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 interface CustomSidebarBlock {
   title: string;
@@ -62,6 +66,11 @@ function parseCustomBlocks(rawValue: unknown): CustomSidebarBlock[] {
 export const CustomSidebarBlocks = memo(function CustomSidebarBlocks({ isPostPage = false }: CustomSidebarBlocksProps) {
   const siteConfig = useSiteConfigStore(state => state.siteConfig);
   const containerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  // React 水合首帧使用服务端快照 false，水合完成后切换为 true；
+  // 客户端导航新挂载的实例首帧即返回 true。
+  const hasHydrated = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot);
+  const hydratedFromServerRef = useRef(!hasHydrated);
+  const handledContainersRef = useRef<WeakMap<HTMLDivElement, string>>(new WeakMap());
 
   const blocks = useMemo(() => {
     const allBlocks = parseCustomBlocks(siteConfig?.CUSTOM_SIDEBAR);
@@ -71,12 +80,20 @@ export const CustomSidebarBlocks = memo(function CustomSidebarBlocks({ isPostPag
     return allBlocks;
   }, [siteConfig?.CUSTOM_SIDEBAR, isPostPage]);
 
-  // 执行自定义块中的 <script> 标签
+  // 首屏 SSR 输出的 <script> 已由浏览器解析执行；水合时只登记不重跑。
+  // 客户端导航新挂载或配置变化产生的脚本，再由这里插入执行一次。
   useEffect(() => {
+    const isInitialHydration = hydratedFromServerRef.current;
+    hydratedFromServerRef.current = false;
     if (blocks.length === 0) return;
 
-    containerRefs.current.forEach(container => {
+    const handledContainers = handledContainersRef.current;
+    blocks.forEach((block, index) => {
+      const container = containerRefs.current[index];
       if (!container) return;
+      if (handledContainers.get(container) === block.content) return;
+      handledContainers.set(container, block.content);
+      if (isInitialHydration) return;
 
       const scripts = container.querySelectorAll("script");
       scripts.forEach(oldScript => {

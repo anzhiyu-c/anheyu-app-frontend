@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import styles from "../page.module.css";
 
 function ExternalLinkWarningContent() {

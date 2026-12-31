@@ -37,6 +37,30 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // 静态资源使用长缓存（带 stale-while-revalidate，仍可兜底过期更新）
+  async headers() {
+    return [
+      {
+        source: "/favicon.ico",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+      {
+        source: "/static/img/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/images/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+        ],
+      },
+    ];
+  },
+
   // 代理配置 - 客户端请求代理到 Go 后端
   async rewrites() {
     // 开发环境使用 BACKEND_URL，生产环境使用 API_URL（Docker 内部网络）

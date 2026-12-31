@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { formatNumber, cn } from "@/lib/utils";
 
 interface StatsCardProps {

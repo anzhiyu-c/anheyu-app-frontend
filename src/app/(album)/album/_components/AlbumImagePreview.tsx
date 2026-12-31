@@ -4,7 +4,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap } from "gsap";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import type { AlbumStatType, PublicAlbumItem } from "@/types/album";
 import { useMounted } from "@/hooks/use-mounted";
 import { DownloadProgressBar, type DownloadProgressBarHandle } from "./DownloadProgressBar";

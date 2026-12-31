@@ -31,6 +31,7 @@ export function AlbumPageClient() {
   const [categoryFetchSuccess, setCategoryFetchSuccess] = useState(false);
 
   const albumConfig = useMemo(() => parseAlbumConfig(siteConfig), [siteConfig]);
+  const siteApiUrl = siteConfig?.API_URL;
   const isGridLayout = albumConfig.layoutMode === "grid";
 
   const previousBodyBgRef = useRef("");
@@ -84,12 +85,15 @@ export function AlbumPageClient() {
     setIsLoading(true);
 
     try {
-      const data = await albumPublicApi.getPublicAlbums({
-        page: currentPage,
-        pageSize: albumConfig.pageSize,
-        sort: sortOrder,
-        categoryId,
-      });
+      const data = await albumPublicApi.getPublicAlbums(
+        {
+          page: currentPage,
+          pageSize: albumConfig.pageSize,
+          sort: sortOrder,
+          categoryId,
+        },
+        { apiUrl: siteApiUrl }
+      );
 
       setItems(data.list || []);
       setTotalItems(data.total || 0);
@@ -104,7 +108,7 @@ export function AlbumPageClient() {
     } finally {
       setIsLoading(false);
     }
-  }, [albumConfig.pageSize, categoryId, currentPage, sortOrder]);
+  }, [albumConfig.pageSize, categoryId, currentPage, siteApiUrl, sortOrder]);
 
   const fetchCategories = useCallback(async () => {
     if (!isGridLayout) {
@@ -114,14 +118,14 @@ export function AlbumPageClient() {
     }
 
     try {
-      const data = await albumPublicApi.getPublicAlbumCategories();
+      const data = await albumPublicApi.getPublicAlbumCategories({ apiUrl: siteApiUrl });
       setCategories(data || []);
       setCategoryFetchSuccess(true);
     } catch {
       setCategories([]);
       setCategoryFetchSuccess(false);
     }
-  }, [isGridLayout]);
+  }, [isGridLayout, siteApiUrl]);
 
   useEffect(() => {
     void fetchCategories();
@@ -220,7 +224,7 @@ export function AlbumPageClient() {
       return;
     }
 
-    await albumPublicApi.updatePublicAlbumStat(item.id, type);
+    await albumPublicApi.updatePublicAlbumStat(item.id, type, { apiUrl: siteApiUrl });
 
     setItems(prev =>
       prev.map(current => {
@@ -241,7 +245,7 @@ export function AlbumPageClient() {
         };
       })
     );
-  }, []);
+  }, [siteApiUrl]);
 
   if (albumConfig.layoutMode === "waterfall") {
     return (

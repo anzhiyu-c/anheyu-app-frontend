@@ -8,7 +8,34 @@
 /**
  * 日期格式化工具函数
  * 统一的日期处理模块
+ *
+ * 注意：站点统一使用 Asia/Shanghai 作为展示时区，所有日期格式化固定按东八区计算。
+ * 预期行为：海外时区访客看到的日期与时间也按东八区展示，与站点后台/内容时间保持一致；
+ * 这样可避免服务端渲染与客户端本地时区不一致导致水合文本不匹配。
  */
+
+const SITE_TIME_ZONE = "Asia/Shanghai";
+
+const datePartsFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: SITE_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const dateTimePartsFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: SITE_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function pickPart(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): string {
+  return parts.find(part => part.type === type)?.value ?? "";
+}
 
 /**
  * 格式化日期为 YYYY-MM-DD 格式
@@ -18,10 +45,9 @@
 export function formatDate(dateString: string): string {
   if (!dateString) return "";
   const date = new Date(dateString);
-  const year = date.getFullYear();
-  const month = (date.getMonth() + 1).toString().padStart(2, "0");
-  const day = date.getDate().toString().padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = datePartsFormatter.formatToParts(date);
+  return `${pickPart(parts, "year")}-${pickPart(parts, "month")}-${pickPart(parts, "day")}`;
 }
 
 /**
@@ -31,7 +57,9 @@ export function formatDate(dateString: string): string {
  */
 export function formatDateCN(date: string | Date): string {
   const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString("zh-CN", {
+    timeZone: SITE_TIME_ZONE,
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -46,6 +74,7 @@ export function formatDateCN(date: string | Date): string {
 export function formatRelativeTime(dateString: string): string {
   if (!dateString) return "";
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return "";
   const now = new Date();
   const diff = now.getTime() - date.getTime();
 
@@ -78,12 +107,13 @@ export function formatRelativeTime(dateString: string): string {
  */
 export function formatDateTimeParts(dateStr: string): { date: string; time: string } {
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return { date: "-", time: "" };
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  const hours = String(d.getHours()).padStart(2, "0");
-  const minutes = String(d.getMinutes()).padStart(2, "0");
+  if (Number.isNaN(d.getTime())) return { date: "-", time: "" };
+  const parts = dateTimePartsFormatter.formatToParts(d);
+  const year = pickPart(parts, "year");
+  const month = pickPart(parts, "month");
+  const day = pickPart(parts, "day");
+  const hours = pickPart(parts, "hour");
+  const minutes = pickPart(parts, "minute");
   return { date: `${year}-${month}-${day}`, time: `${hours}:${minutes}` };
 }
 
@@ -93,8 +123,11 @@ export function formatDateTimeParts(dateStr: string): { date: string; time: stri
  * @returns 格式化后的日期时间字符串
  */
 export function formatDateTime(dateStr: string): string {
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return dateStr;
   try {
-    return new Date(dateStr).toLocaleString("zh-CN", {
+    return d.toLocaleString("zh-CN", {
+      timeZone: SITE_TIME_ZONE,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",

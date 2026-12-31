@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { useAuthStore } from "@/store/auth-store";
 import { useShallow } from "zustand/shallow";
 

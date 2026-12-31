@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Input, Button, Popover, PopoverTrigger, PopoverContent, Tooltip } from "@heroui/react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { cn } from "@/lib/utils";
 import { Search, Link2, Image as ImageIcon, Grid3X3, Check, X } from "lucide-react";
 import { isCreativityIconifyIcon, isCreativityImageUrl } from "@/components/ui/creativity-icon";

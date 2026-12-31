@@ -8,7 +8,7 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import { ReactNodeViewRenderer, NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { useState, useRef, useEffect } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { Pencil } from "lucide-react";
 import { FormIconSelector } from "@/components/ui/form-icon-selector";
 

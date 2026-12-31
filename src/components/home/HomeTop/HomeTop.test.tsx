@@ -1,5 +1,7 @@
 import { render } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SiteConfigProvider } from "@/providers/site-config-provider";
 import { useSiteConfigStore } from "@/store/site-config-store";
 import { HomeTop } from "./HomeTop";
 import styles from "./HomeTop.module.css";
@@ -109,5 +111,32 @@ describe("HomeTop creativity icons", () => {
 
     expect(modelingButton?.style.background).not.toBe("");
     expect(aiButton?.style.background).toContain("url(");
+  });
+
+  it("renders from the server initial site config instead of an empty global store", () => {
+    useSiteConfigStore.setState({ siteConfig: {}, isLoaded: false });
+
+    const html = renderToStaticMarkup(
+      <SiteConfigProvider
+        initialSiteConfig={{
+          HOME_TOP: {
+            title: "服务端首页标题",
+            subTitle: "服务端副标题",
+            siteText: "SERVER.TEST",
+            category: [],
+            banner: { tips: "", title: "", image: "https://example.com/banner.png", link: "" },
+          },
+          CREATIVITY: {
+            creativity_list: [{ name: "时间", icon: "ri:24-hours-fill", color: "#14b8a6" }],
+          },
+        }}
+      >
+        <HomeTop />
+      </SiteConfigProvider>
+    );
+
+    expect(html).toContain("服务端首页标题");
+    expect(html).toContain("服务端副标题");
+    expect(html).not.toBe("");
   });
 });

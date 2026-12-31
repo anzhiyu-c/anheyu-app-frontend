@@ -14,7 +14,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "next-themes";
 import { ArrowLeft, Eye, EyeOff, Lock, User, Loader2 } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { addToast } from "@heroui/react";
 import { Input } from "@/components/ui";
 import { authApi as authService } from "@/lib/api/auth";
@@ -495,7 +495,7 @@ export function LoginForm({ redirectUrl = "/admin", initialStep }: LoginFormProp
                           onClick={() => handleOAuthLogin("oidc")}
                           className="w-full h-10 rounded-lg text-sm font-medium border border-border text-foreground bg-card flex items-center justify-center gap-2 transition-all cursor-pointer hover:bg-muted disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                          <Icon icon="ri:openid-fill" width={18} />
+                          <Icon icon="ri:id-card-line" width={18} />
                           {oauthConfig.oidc.display_name || "企业登录"}
                         </button>
                       )}

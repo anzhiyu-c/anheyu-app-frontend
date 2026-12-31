@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 import { cn } from "@/lib/utils";
 
 const IMAGE_ICON_PATTERN = /^(https?:\/\/|\/|data:image\/|blob:)/i;

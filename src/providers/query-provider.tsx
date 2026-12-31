@@ -1,36 +1,10 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useState, type ReactNode } from "react";
-
-/**
- * 创建 QueryClient 配置
- *
- * 配置说明：
- * - staleTime: 数据多久后变为"陈旧"状态（5分钟）
- * - gcTime: 浏览器缓存保留 1 小时，服务端关闭查询回收定时器
- * - refetchOnWindowFocus: 窗口聚焦时不自动刷新（避免不必要的请求）
- * - retry: 失败重试次数
- */
-function makeQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        staleTime: 1000 * 60 * 5, // 5 分钟
-        // SSR 每次创建独立客户端，避免定时器把请求对象保留 1 小时。
-        gcTime: typeof window === "undefined" ? Infinity : 1000 * 60 * 60,
-        refetchOnWindowFocus: false,
-        retry: 1,
-        // 在 SSR 时不自动获取数据
-        refetchOnMount: false,
-      },
-      mutations: {
-        retry: 0,
-      },
-    },
-  });
-}
+import { createQueryClient } from "@/lib/query-client";
 
 // 浏览器端单例
 let browserQueryClient: QueryClient | undefined = undefined;
@@ -42,11 +16,11 @@ let browserQueryClient: QueryClient | undefined = undefined;
 function getQueryClient() {
   if (typeof window === "undefined") {
     // 服务端：每次创建新实例
-    return makeQueryClient();
+    return createQueryClient();
   } else {
     // 客户端：使用单例
     if (!browserQueryClient) {
-      browserQueryClient = makeQueryClient();
+      browserQueryClient = createQueryClient();
     }
     return browserQueryClient;
   }

@@ -14,7 +14,7 @@ import {
 } from "@/lib/settings/setting-descriptors";
 import { addToast } from "@heroui/react";
 import { useAuthStore } from "@/store/auth-store";
-import { broadcastSiteConfigUpdate, useSiteConfigStore } from "@/store/site-config-store";
+import { broadcastSiteConfigUpdate, useSiteConfigStoreApi } from "@/store/site-config-store";
 
 interface UseSettingsReturn {
   /** 当前表单值 */
@@ -49,6 +49,7 @@ export function useSettings(categoryId: SettingCategoryId): UseSettingsReturn {
   const descriptors = useMemo(() => getKeysByCategory(categoryId), [categoryId]);
   const backendKeys = useMemo(() => getAllBackendKeys(descriptors), [descriptors]);
   const accessToken = useAuthStore(state => state.accessToken);
+  const siteConfigStore = useSiteConfigStoreApi();
 
   const [values, setValuesState] = useState<Record<string, string>>({});
   const [originalValues, setOriginalValues] = useState<Record<string, string>>({});
@@ -124,7 +125,7 @@ export function useSettings(categoryId: SettingCategoryId): UseSettingsReturn {
       await settingsApi.update(changed);
       setOriginalValues({ ...values });
       // 强制刷新前台站点配置，确保注入的自定义代码等立即生效
-      await useSiteConfigStore.getState().forceRefreshFromServer();
+      await siteConfigStore.getState().forceRefreshFromServer();
       broadcastSiteConfigUpdate(Object.keys(changed));
       addToast({ title: "保存成功", color: "success" });
       return true;
@@ -139,7 +140,7 @@ export function useSettings(categoryId: SettingCategoryId): UseSettingsReturn {
     } finally {
       setSaving(false);
     }
-  }, [values, originalValues, descriptors]);
+  }, [values, originalValues, descriptors, siteConfigStore]);
 
   const reset = useCallback(() => {
     setValuesState({ ...originalValues });
@@ -175,6 +176,7 @@ export function useMultiSettings(categoryIds: SettingCategoryId[]) {
   const [saving, setSaving] = useState(false);
   const [reloadFlag, setReloadFlag] = useState(0);
   const accessToken = useAuthStore(state => state.accessToken);
+  const siteConfigStore = useSiteConfigStoreApi();
 
   const categoryKey = categoryIds.join(",");
 
@@ -245,7 +247,7 @@ export function useMultiSettings(categoryIds: SettingCategoryId[]) {
       await settingsApi.update(changed);
       setAllOriginal({ ...allValues });
       // 强制刷新前台站点配置，确保注入的自定义代码等立即生效
-      await useSiteConfigStore.getState().forceRefreshFromServer();
+      await siteConfigStore.getState().forceRefreshFromServer();
       broadcastSiteConfigUpdate(Object.keys(changed));
       addToast({ title: "保存成功", color: "success" });
       return true;
@@ -256,7 +258,7 @@ export function useMultiSettings(categoryIds: SettingCategoryId[]) {
     } finally {
       setSaving(false);
     }
-  }, [allValues, allOriginal, allDescriptors]);
+  }, [allValues, allOriginal, allDescriptors, siteConfigStore]);
 
   const reset = useCallback(() => {
     setAllValues({ ...allOriginal });

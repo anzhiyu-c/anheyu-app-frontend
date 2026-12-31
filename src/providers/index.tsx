@@ -10,20 +10,24 @@
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { useSiteConfigStore } from "@/store/site-config-store";
+import { useSiteConfigStore, useSiteConfigStoreApi } from "@/store/site-config-store";
 import { subscribeSiteConfigUpdates } from "@/store/site-config-store";
 import { useAuthStore } from "@/store/auth-store";
 import { tokenManager } from "@/lib/api/client";
 import { HeroUIProviderWrapper } from "./heroui-provider";
 import { QueryProvider } from "./query-provider";
+import { SiteConfigProvider } from "./site-config-provider";
 import { GlobalLoading } from "@/components/common/GlobalLoading";
 import { DefaultThemeSync } from "./DefaultThemeSync";
 import { SiteThemeColorsSync } from "./SiteThemeColorsSync";
 import { ReducedMotionSync } from "./ReducedMotionSync";
 import { VisitStatisticsTracker } from "./visit-statistics-tracker";
+import type { SiteConfigData } from "@/types/site-config";
 
 interface ProvidersProps {
   children: ReactNode;
+  /** 服务端已读取的站点配置，用于首屏直接渲染并避免水合后二次拉取造成布局抖动 */
+  initialSiteConfig?: SiteConfigData | null;
 }
 
 const SSR_CRITICAL_SETTING_KEYS = new Set([
@@ -99,6 +103,8 @@ function SiteConfigLoader({ children }: { children: ReactNode }) {
 }
 
 function SiteConfigSyncListener() {
+  const siteConfigStore = useSiteConfigStoreApi();
+
   useEffect(() => {
     return subscribeSiteConfigUpdates(async ({ updatedKeys }) => {
       const shouldReload =
@@ -109,31 +115,33 @@ function SiteConfigSyncListener() {
         return;
       }
 
-      await useSiteConfigStore.getState().forceRefreshFromServer();
+      await siteConfigStore.getState().forceRefreshFromServer();
     });
-  }, []);
+  }, [siteConfigStore]);
 
   return null;
 }
 
-export function Providers({ children }: ProvidersProps) {
+export function Providers({ children, initialSiteConfig }: ProvidersProps) {
   return (
-    <QueryProvider>
-      <NextThemesProvider attribute="class" defaultTheme="system" enableSystem={true} disableTransitionOnChange={false}>
-        <HeroUIProviderWrapper>
-          <AuthTokenInitializer>
-            <SiteConfigLoader>
-              <SiteConfigSyncListener />
-              <DefaultThemeSync />
-              <SiteThemeColorsSync />
-              <ReducedMotionSync />
-              <GlobalLoading />
-              <VisitStatisticsTracker />
-              {children}
-            </SiteConfigLoader>
-          </AuthTokenInitializer>
-        </HeroUIProviderWrapper>
-      </NextThemesProvider>
-    </QueryProvider>
+    <SiteConfigProvider initialSiteConfig={initialSiteConfig}>
+      <QueryProvider>
+        <NextThemesProvider attribute="class" defaultTheme="system" enableSystem={true} disableTransitionOnChange={false}>
+          <HeroUIProviderWrapper>
+            <AuthTokenInitializer>
+              <SiteConfigLoader>
+                <SiteConfigSyncListener />
+                <DefaultThemeSync />
+                <SiteThemeColorsSync />
+                <ReducedMotionSync />
+                <GlobalLoading />
+                <VisitStatisticsTracker />
+                {children}
+              </SiteConfigLoader>
+            </AuthTokenInitializer>
+          </HeroUIProviderWrapper>
+        </NextThemesProvider>
+      </QueryProvider>
+    </SiteConfigProvider>
   );
 }

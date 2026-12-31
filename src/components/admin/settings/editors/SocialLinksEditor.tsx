@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { VisualArrayEditor, type FieldDef } from "./VisualArrayEditor";
-import { Icon } from "@iconify/react";
+import { Icon } from "@/components/ui/iconify-icon";
 
 // ─── 类型定义 ─────────────────────────────────────────────────────
 

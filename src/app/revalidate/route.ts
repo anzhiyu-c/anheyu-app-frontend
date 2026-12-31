@@ -43,8 +43,9 @@ export async function POST(request: NextRequest) {
 
       if (articleSlugs.size > 0) {
         for (const slug of articleSlugs) {
-          revalidatePath(`/posts/${slug}`, "page");
-          revalidatePath(`/doc/${slug}`, "page");
+          // 这里是具体 URL，传入 "page" 会追加 /page，匹配不到详情页的缓存标签。
+          revalidatePath(`/posts/${slug}`);
+          revalidatePath(`/doc/${slug}`);
         }
         revalidatePath("/", "page");
         revalidatePath("/tags", "page");

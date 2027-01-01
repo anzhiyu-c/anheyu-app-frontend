@@ -24,6 +24,7 @@ import { PostPaginationFloat } from "./PostPaginationFloat";
 import { CommentSection } from "./Comment";
 import { CommentBarrage } from "./CommentBarrage";
 import { PostSidebar } from "./Sidebar";
+import type { RecentArticlesSource } from "./Sidebar/recent-post";
 import { useShallow } from "zustand/shallow";
 import { useSiteConfigStore } from "@/store/site-config-store";
 import { useUiStore } from "@/store/ui-store";
@@ -31,12 +32,12 @@ import { usePageStore } from "@/store/page-store";
 import { setArticleMetaThemeColor, restoreMetaThemeColor } from "@/utils/theme-manager";
 import { applySiteAppearanceFromConfig } from "@/utils/site-theme-colors";
 import { resolvePostDefaultCoverUrl } from "@/utils/same-origin-media-url";
-import type { Article, RecentArticle } from "@/types/article";
+import type { Article } from "@/types/article";
 import styles from "./PostDetail.module.css";
 
 interface PostDetailContentProps {
   article: Article;
-  recentArticles?: RecentArticle[];
+  recentArticles?: RecentArticlesSource;
   previewNotice?: ReactNode;
 }
 
@@ -52,7 +53,7 @@ function hasCustomPostHTML(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "";
 }
 
-export function PostDetailContent({ article, recentArticles = [], previewNotice }: PostDetailContentProps) {
+export function PostDetailContent({ article, recentArticles, previewNotice }: PostDetailContentProps) {
   const isPreview = article.is_preview === true;
   const commentConfig = useSiteConfigStore(useShallow(state => state.siteConfig?.comment));
   const appName = useSiteConfigStore(state => state.siteConfig?.APP_NAME);

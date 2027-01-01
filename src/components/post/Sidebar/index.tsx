@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { AuthorInfoCard } from "@/components/home/Sidebar/AuthorInfoCard";
 import { CardWechat } from "@/components/home/Sidebar/CardWechat";
 import { CardClock } from "@/components/home/Sidebar/CardClock";
@@ -12,17 +12,18 @@ import { CustomSidebarBlocks } from "@/components/home/Sidebar/CustomSidebarBloc
 import { CardToc } from "./CardToc";
 import { CardSeriesPost } from "./CardSeriesPost";
 import { CardRecentPost } from "./CardRecentPost";
+import { isRecentPostEnabled, type RecentArticlesSource } from "./recent-post";
 import { useSiteConfigStore } from "@/store/site-config-store";
 import { resolvePostDefaultCoverUrl } from "@/utils/same-origin-media-url";
-import type { Article, RecentArticle } from "@/types/article";
+import type { Article } from "@/types/article";
 import styles from "./PostSidebar.module.css";
 
 interface PostSidebarProps {
   article: Article;
-  recentArticles?: RecentArticle[];
+  recentArticles?: RecentArticlesSource;
 }
 
-export function PostSidebar({ article, recentArticles = [] }: PostSidebarProps) {
+export function PostSidebar({ article, recentArticles }: PostSidebarProps) {
   const siteConfig = useSiteConfigStore(state => state.siteConfig);
 
   // 提取系列分类
@@ -137,16 +138,16 @@ export function PostSidebar({ article, recentArticles = [] }: PostSidebarProps) 
         {article.content_html && <CardToc contentHtml={article.content_html} />}
 
         {/* 最近发布 */}
-        {siteConfig?.sidebar?.recentPost?.enable !== false &&
-          siteConfig?.sidebar?.recentPost?.enable !== "false" &&
-          recentArticles.length > 0 && (
+        {isRecentPostEnabled(siteConfig) && recentArticles && (
+          <Suspense fallback={null}>
             <CardRecentPost
               articles={recentArticles}
               currentArticleId={currentArticleId}
               defaultCover={defaultCover}
               maxCount={recentPostCount}
             />
-          )}
+          </Suspense>
+        )}
       </div>
     </aside>
   );

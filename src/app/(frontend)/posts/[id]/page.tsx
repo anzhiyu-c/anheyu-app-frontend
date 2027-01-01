@@ -5,8 +5,10 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { PostDetailContent } from "@/components/post";
+import { isRecentPostEnabled } from "@/components/post/Sidebar/recent-post";
 import { buildArticleSeoKeywords } from "@/lib/article-seo-keywords";
 import { buildArticleJsonLd, buildPageMetadata, fetchSiteConfigForSeo, resolveSeoSiteInfo } from "@/lib/seo";
+import type { RecentArticle } from "@/types/article";
 
 /**
  * 文章详情页面的 viewport 配置
@@ -21,6 +23,7 @@ export const viewport: Viewport = {
 
 // API 基础配置 - 服务端直接调用后端
 const API_BASE_URL = process.env.BACKEND_URL || "http://localhost:8091";
+const RECENT_POST_TIMEOUT_MS = 3000;
 
 /**
  * 获取文章详情
@@ -60,10 +63,11 @@ async function getArticle(id: string) {
  * 获取最近文章列表
  * API: GET /api/public/articles
  */
-async function getRecentArticles() {
+async function getRecentArticles(): Promise<RecentArticle[]> {
   try {
     const res = await fetch(`${API_BASE_URL}/api/public/articles?page=1&pageSize=20`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(RECENT_POST_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
       },
@@ -76,7 +80,7 @@ async function getRecentArticles() {
     const data = await res.json();
     if (data.code === 200 && data.data?.list) {
       return data.data.list.map(
-        (article: { id: number; title: string; abbrlink?: string; cover_url?: string; created_at: string }) => ({
+        (article: RecentArticle) => ({
           id: article.id,
           title: article.title,
           abbrlink: article.abbrlink,
@@ -125,17 +129,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function PostDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  // 并行获取文章、最近文章与站点配置（用于 JSON-LD）
-  const [article, recentArticles, siteConfig] = await Promise.all([
-    getArticle(id),
-    getRecentArticles(),
-    fetchSiteConfigForSeo(),
-  ]);
+  const [article, siteConfig] = await Promise.all([getArticle(id), fetchSiteConfigForSeo()]);
 
   if (!article) {
     notFound();
   }
 
+  // 只在侧栏卡片内等待列表，正文和 JSON-LD 不依赖它。
+  const recentArticles = isRecentPostEnabled(siteConfig) ? getRecentArticles() : undefined;
   const site = resolveSeoSiteInfo(siteConfig);
   const articlePath = `/posts/${encodeURIComponent(String(article.abbrlink || id))}`;
   const siteUrl = site.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "";

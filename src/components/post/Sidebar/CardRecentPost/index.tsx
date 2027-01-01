@@ -4,16 +4,17 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { formatDate } from "@/utils/date";
 import { toSameOriginMediaUrl } from "@/utils/same-origin-media-url";
 import type { RecentArticle } from "@/types/article";
+import type { RecentArticlesSource } from "../recent-post";
 import styles from "./CardRecentPost.module.css";
 
 interface CardRecentPostProps {
-  articles: RecentArticle[];
+  articles: RecentArticlesSource;
   currentArticleId?: number | string;
   defaultCover?: string;
   maxCount?: number;
@@ -67,8 +68,9 @@ export function CardRecentPost({
   defaultCover = "/images/default-cover.webp",
   maxCount = 5,
 }: CardRecentPostProps) {
+  const list = Array.isArray(articles) ? articles : use(articles);
   // 过滤掉当前文章并限制数量
-  const filteredArticles = articles.filter(article => article.id !== currentArticleId).slice(0, maxCount);
+  const filteredArticles = list.filter(article => article.id !== currentArticleId).slice(0, maxCount);
 
   // 获取文章链接
   const getArticleLink = (article: RecentArticle) => {
